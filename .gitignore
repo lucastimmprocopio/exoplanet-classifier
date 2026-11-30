@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# Dados e modelos (não versionar binários pesados)
+data/raw/
+data/processed/
+models/*.joblib
+models/*.pkl
+
+# Ambiente
+.env
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# uv
+.uv/
