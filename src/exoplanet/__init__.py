@@ -5,13 +5,13 @@ __version__ = "0.1.0"
 from exoplanet import evaluate, features, io, labels, models, preprocess
 
 __all__ = [
+    "__version__",
+    "evaluate",
+    "features",
     "io",
     "labels",
-    "features",
-    "preprocess",
     "models",
-    "evaluate",
-    "__version__",
+    "preprocess",
 ]
 
 

@@ -33,7 +33,7 @@ def download() -> None:
 
     req = Request(url, headers={"User-Agent": "exoplanet-classifier/0.1"})
     try:
-        with urlopen(req, timeout=300) as resp:  # noqa: S310 (URL fixa e confiável)
+        with urlopen(req, timeout=300) as resp:
             data = resp.read()
     except Exception as exc:  # noqa: BLE001
         print(f"ERRO ao baixar: {exc}", file=sys.stderr)
