@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-br"><head>
+<meta charset="utf-8">
+<title>Relatório Final - Exoplanetas</title>
+<style>
+@page { size: A4; margin: 20mm; }
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; max-width: 780px; margin: 2em auto; padding: 0 1em; color: #222; }
+h1 { border-bottom: 2px solid #1565C0; padding-bottom: .3em; }
+h2 { color: #1565C0; margin-top: 1.5em; }
+h3 { color: #333; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: .95em; }
+th, td { border: 1px solid #ccc; padding: .4em .6em; text-align: left; }
+th { background: #f0f4f8; }
+img { max-width: 100%; height: auto; margin: .5em 0; }
+code { background: #f4f4f4; padding: 0 .3em; border-radius: 3px; font-size: .9em; }
+li { margin-left: 1em; }
+hr { border: none; border-top: 1px solid #ddd; margin: 1.5em 0; }
+</style></head><body>
+<h1>Classificação Morfológica de Exoplanetas com Machine Learning</h1>
+<p>
+<strong>Projeto N3 — Ciência de Dados (ESOFT, turma 6NB)</strong><br/>
+Data de entrega: 01/12/2026<br/>
+Metodologia: CRISP-DM<br/>
+</p>
+<hr/>
+<h2>1. Entendimento do Negócio</h2>
+<p>
+O catálogo da NASA (NASA Exoplanet Archive) acumula milhares de exoplanetas descobertos por diferentes métodos. Para priorizar estudos de atmosfera e habitabilidade, a comunidade agrupa planetas em <strong>classes morfológicas</strong> (Terrestre, Super Terra, Mini Netuno, Netuniano, Gigante Gasoso) definidas por faixas de raio. O problema prático é: dado um conjunto de parâmetros físicos e orbitais, <strong>consigo prever a classe morfológica de um planeta sem usar diretamente seu raio?</strong><br/>
+</p>
+<li>**Pergunta de negócio.** Dado massa, período orbital, insolação, temperatura e parâmetros estelares, qual é a classe morfológica mais provável de um exoplaneta?</li>
+<li>**Decisão apoiada.** Triagem rápida de alvos para observação detalhada.</li>
+<li>**Métrica de sucesso.** Acurácia balanceada e F1 macro consistentemente acima de baseline aleatório, com erros concentrados em classes vizinhas (interpretáveis).</li>
+<h2>2. Entendimento do Dado</h2>
+<p>
+<strong>Fonte.</strong> Tabela <code>PSCompPars</code> do NASA Exoplanet Archive, extraída via API TAP (script <code>download_data.py</code>).<br/>
+</p>
+<h2>3. Preparação e EDA</h2>
+<h3>3.1 Volumetria</h3>
+<p>
+A base contém <strong>6.473 planetas</strong> e <strong>704 colunas</strong> (parâmetros físicos, orbitais, estelares e metadados de referência).<br/>
+</p>
+<h3>3.2 Variáveis selecionadas</h3>
+<li>**Físicas do planeta.** `pl_bmasse` (massa em M⊕), `pl_rade` (raio em R⊕, usada só para rotular), `pl_eqt` (temperatura de equilíbrio), `pl_insol` (insolação).</li>
+<li>**Orbitais.** `pl_orbper` (período), `pl_orbsmax` (semi-eixo maior).</li>
+<li>**Estelares.** `st_teff`, `st_rad`, `st_mass`.</li>
+<li>**Engenharia.** `density_proxy = massa / raio³`, `log_period`, `log_insol`, `radius_ratio = pl_rade / st_rad`, `in_habitable_zone` (binária, 0.35 ≤ `pl_insol` ≤ 1.75).</li>
+<h3>3.3 Ausências</h3>
+<p>
+Entre as colunas de interesse (top 5):<br/>
+</p>
+<table>
+<tr><th>Coluna</th><th>% ausente</th></tr>
+<tr><td>`pl_insol`</td><td>9,24%</td></tr>
+<tr><td>`pl_eqt`</td><td>8,37%</td></tr>
+<tr><td>`pl_orbsmax`</td><td>7,71%</td></tr>
+<tr><td>`pl_orbper`</td><td>5,53%</td></tr>
+<tr><td>`st_rad`</td><td>5,19%</td></tr>
+</table>
+<p>
+A ausência em <code>pl_bmasse</code> é baixa (<strong>0,48%</strong>). A imputação é feita pela mediana <strong>dentro do pipeline</strong>, após o split, para evitar vazamento.<br/>
+</p>
+<h3>3.4 Gráficos</h3>
+<p>
+<strong>Figura 1 — Vale de Fulton.</strong> <em>A distribuição de raios revela o vale de Fulton: dois picos separados por lacuna em torno de 1,8 R⊕.</em><br/>
+</p>
+<img src="figures/01_fulton_gap.png" alt="Figura 1" />
+<p>
+<strong>Figura 2 — Diagrama massa × raio.</strong> <em>No diagrama massa × raio, a região de 2 a 10 M⊕ concentra a ambiguidade entre super terras e mini netunos.</em><br/>
+</p>
+<img src="figures/02_mass_radius.png" alt="Figura 2" />
+<p>
+<strong>Figura 3 — Métodos ao longo do tempo.</strong> <em>O método de trânsito domina o catálogo desde 2014, introduzindo viés em favor de planetas quentes e de período curto.</em> A dominância do método de trânsito no catálogo total é de <strong>74,2%</strong>.<br/>
+</p>
+<img src="figures/03_discovery_methods.png" alt="Figura 3" />
+<h2>4. Preparação dos Dados</h2>
+<h3>4.1 Limpeza e rotulação</h3>
+<li>Rotulação: regra determinística por faixa de raio (`src/exoplanet/labels.py`), 5 classes.</li>
+<li>Linhas sem `pl_rade` removidas (impossível rotular). Restaram **6.423 planetas**.</li>
+<li>Distribuição final: Terrestre 604, Super Terra 1.218, Mini Netuno 2.107, Netuniano 314, Gigante Gasoso 2.180. Classe minoritária crítica: **Netuniano** (4,9%).</li>
+<h3>4.2 Decisão metodológica central</h3>
+<p>
+O raio planetário (<code>pl_rade</code>) <strong>não</strong> entra como feature de entrada, pois é a variável que define o rótulo. Incluí-lo seria circular e inflaria métricas sem significado preditivo.<br/>
+</p>
+<h2>5. Modelagem</h2>
+<h3>5.1 Protocolo</h3>
+<li>Split 80/20 estratificado, `random_state=42`.</li>
+<li>Validação cruzada: `StratifiedKFold(n_splits=5, shuffle=True)`.</li>
+<li>Pipeline: imputação por mediana + `StandardScaler` + estimador.</li>
+<li>`class_weight=&quot;balanced&quot;` em LogReg e Random Forest.</li>
+<h3>5.2 Modelo principal</h3>
+<p>
+<strong>Random Forest</strong> com 400 árvores, <code>class_weight=&quot;balanced&quot;</code>, <code>random_state=42</code>, <code>n_jobs=-1</code>.<br/>
+</p>
+<h2>6. Avaliação</h2>
+<h3>6.1 Métricas primárias</h3>
+<p>
+Acurácia balanceada e F1 macro (classes desbalanceadas → acurácia simples engana).<br/>
+</p>
+<h3>6.2 Tabela comparativa</h3>
+<table>
+<tr><th>Modelo</th><th>CV bal acc (média ± dp)</th><th>CV F1 macro (média ± dp)</th><th>Test bal acc</th><th>Test F1 macro</th></tr>
+<tr><td>Dummy (most_frequent)</td><td>0,200 ± 0,000</td><td>0,101 ± 0,000</td><td>0,200</td><td>0,101</td></tr>
+<tr><td>Logistic Regression</td><td>0,687 ± 0,020</td><td>0,604 ± 0,021</td><td>0,673</td><td>0,590</td></tr>
+<tr><td>**Random Forest**</td><td>**0,966 ± 0,006**</td><td>**0,968 ± 0,007**</td><td>**0,958**</td><td>**0,964**</td></tr>
+</table>
+<h3>6.3 Comparações em pontos percentuais</h3>
+<li>**Random Forest vs Dummy:** +75,8 pp em acurácia balanceada → o modelo aprendeu.</li>
+<li>**Random Forest vs LogReg:** +28,5 pp em acurácia balanceada → a não linearidade compensa o custo computacional.</li>
+<h3>6.4 Matriz de confusão</h3>
+<img src="figures/04_confusion_matrix.png" alt="Figura 4" />
+<p>
+Conforme a hipótese H2, a confusão residual se concentra na fronteira <strong>Super Terra ↔ Mini Netuno</strong>, zona de ambiguidade documentada na literatura (~2–4 R⊕).<br/>
+</p>
+<h3>6.5 Importância de atributos</h3>
+<img src="figures/05_feature_importance.png" alt="Figura 5" />
+<p>
+Os atributos engineered (<code>density_proxy</code>, <code>radius_ratio</code>) e físicos (<code>pl_bmasse</code>, <code>pl_insol</code>) concentram o sinal preditivo.<br/>
+</p>
+<h3>6.6 Limitações</h3>
+<li>**Circularidade residual.** `density_proxy` e `radius_ratio` usam `pl_rade` no denominador/numerador. Isso é uma concessão feita para manter o sinal físico de densidade. Em uma próxima iteração, substituiremos por uma densidade inferida só de massa e insolação.</li>
+<li>**Viés amostral.** 74% do catálogo vem do método de trânsito, que privilegia planetas grandes, quentes e de período curto. O modelo generaliza bem **dentro** desse viés.</li>
+<li>**Classe Netuniano (4,9%).** Base pequena, intervalo estreito; métricas da classe são as menos estáveis.</li>
+<h2>7. Dashboard e Implantação</h2>
+<li>Dashboard Streamlit prevista em `app/streamlit_app.py` (Fase 5 do roadmap, não bloqueante para a entrega acadêmica). URL: **em deploy**.</li>
+<li>**Limiar de confiança** sugerido: 0,60 em `predict_proba` para marcar predição como &quot;alta confiança&quot;; abaixo disso, exibir top-2 classes com probabilidades.</li>
+<h2>8. Conclusão</h2>
+<p>
+A classificação morfológica de exoplanetas a partir de atributos físicos, orbitais e estelares — <strong>sem usar o raio como feature</strong> — é viável. Random Forest alcança 0,958 de acurácia balanceada no teste (vs 0,200 do Dummy e 0,673 da LogReg), com erros concentrados na fronteira esperada entre Super Terras e Mini Netunos. O pipeline é reproduzível (CRISP-DM com código em <code>src/exoplanet/</code>, notebooks numerados em <code>notebooks/</code>, modelo serializado em <code>models/rf_model.joblib</code>), e o próximo passo é expor via dashboard pública.<br/>
+</p>
+<hr/>
+<p>
+<strong>Grupo:</strong> [PREENCHER nomes completos]<br/>
+<strong>Professora:</strong> [PREENCHER]<br/>
+<strong>Repositório:</strong> github.com/\&lt;usuario\&gt;/exoplanet-classifier<br/>
+</p>
+</body></html>

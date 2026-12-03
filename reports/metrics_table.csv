@@ -1,0 +1,4 @@
+modelo,cv_bal_acc_mean,cv_bal_acc_std,cv_f1_macro_mean,cv_f1_macro_std,test_bal_acc,test_f1_macro
+dummy,0.2,0.0,0.101,0.0,0.2,0.101
+logreg,0.687,0.02,0.604,0.021,0.673,0.59
+random_forest,0.966,0.006,0.968,0.007,0.958,0.964

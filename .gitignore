@@ -10,6 +10,7 @@ data/raw/
 data/processed/
 models/*.joblib
 models/*.pkl
+!models/rf_model.joblib
 
 # Ambiente
 .env
