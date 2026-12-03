@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+@page { size: 297mm 167mm; margin: 0; }
+html, body { margin: 0; padding: 0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #222; }
+.slide {
+  width: 297mm; height: 167mm;
+  padding: 18mm 22mm;
+  box-sizing: border-box;
+  page-break-after: always;
+  position: relative;
+  display: flex; flex-direction: column;
+}
+.slide:last-child { page-break-after: auto; }
+h1 { font-size: 46px; margin: 0; color: #1565C0; line-height: 1.1; }
+h2 { font-size: 34px; margin: 0 0 .5em 0; color: #1565C0; border-bottom: 3px solid #1565C0; padding-bottom: .15em; }
+ul, ol { font-size: 22px; line-height: 1.5; }
+li { margin-bottom: .25em; }
+code { background: #f4f4f4; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+blockquote { font-size: 24px; line-height: 1.5; border-left: 4px solid #1565C0; padding-left: 1em; margin: .5em 0; color: #333; }
+table { border-collapse: collapse; margin: .5em 0; font-size: 20px; width: 100%; }
+th, td { border: 1px solid #ccc; padding: .5em .8em; text-align: left; }
+th { background: #e8f0f8; color: #1565C0; }
+.metrics td, .metrics th { text-align: center; font-size: 22px; }
+.metrics tr.hi { background: #fff8dc; }
+.metrics tr.hi td { font-size: 24px; }
+.deltas { display: flex; justify-content: space-around; margin-top: 1em; font-size: 20px; color: #333; }
+img.hero { max-width: 100%; max-height: 110mm; object-fit: contain; display: block; margin: 0 auto; }
+.caption { text-align: center; font-size: 18px; color: #555; margin-top: .4em; line-height: 1.4; }
+.big-callout { background: #e8f0f8; border-left: 6px solid #1565C0; padding: .8em 1em; font-size: 24px; margin: .5em 0; border-radius: 4px; }
+.cover { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+.cover h1 { font-size: 60px; }
+.eyebrow { font-size: 16px; color: #888; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1em; }
+.subtitle { font-size: 22px; color: #555; margin-top: .8em; }
+.author { font-size: 20px; color: #888; margin-top: 2em; }
+.slide::after {
+  content: counter(page) " / " counter(pages);
+  position: absolute; bottom: 8mm; right: 22mm;
+  font-size: 12px; color: #aaa;
+}
+</style></head><body><section class="slide" data-name="cover">
+        <div class="cover">
+          <div class="eyebrow">Projeto N3 · ESOFT 6NB · dezembro/2026</div>
+          <h1>Classificação Morfológica<br/>de Exoplanetas</h1>
+          <div class="subtitle">
+            6.473 planetas · 5 classes · scikit-learn · Streamlit
+          </div>
+          <div class="author">Lucas Timm</div>
+        </div>
+        </section><section class="slide" data-name="pergunta">
+        <h2>Pergunta de negócio</h2>
+        <blockquote>
+          Dado um exoplaneta com massa, período orbital, insolação e parâmetros da estrela,<br/>
+          <strong>sem usar o raio</strong>, a que classe morfológica ele pertence?
+        </blockquote>
+        <ul>
+          <li>Classes: Terrestre · Super Terra · Mini Netuno · Netuniano · Gigante Gasoso</li>
+          <li>Decisão apoiada: triagem rápida de alvos observacionais</li>
+          <li>Métrica: acurácia balanceada e F1 macro (classes desbalanceadas)</li>
+        </ul>
+        </section><section class="slide" data-name="dados">
+        <h2>Dados: PSCompPars (NASA Exoplanet Archive)</h2>
+        <ul>
+          <li><strong>6.473 planetas × 704 colunas</strong>, extração via API TAP</li>
+          <li>Script <code>download_data.py</code> reprodutível</li>
+          <li>Ausências baixas nas colunas críticas: <strong>pl_bmasse 0,48%</strong></li>
+          <li>Após remover sem <code>pl_rade</code>: <strong>6.423 planetas</strong></li>
+        </ul>
+        </section><section class="slide" data-name="eda1">
+        <h2>EDA · Vale de Fulton</h2>
+        <img src="figures/01_fulton_gap.png" class="hero" />
+        <div class="caption">
+          Dois picos de raios separados por lacuna em torno de 1,8 R⊕.<br/>
+          Justifica usar raio como discriminador morfológico.
+        </div>
+        </section><section class="slide" data-name="eda2">
+        <h2>EDA · Massa × Raio por classe</h2>
+        <img src="figures/02_mass_radius.png" class="hero" />
+        <div class="caption">
+          Zona de 2–10 M⊕ concentra a ambiguidade Super Terra ↔ Mini Netuno.<br/>
+          <strong>Prevê onde o modelo vai errar.</strong>
+        </div>
+        </section><section class="slide" data-name="eda3">
+        <h2>EDA · Métodos ao longo do tempo</h2>
+        <img src="figures/03_discovery_methods.png" class="hero" />
+        <div class="caption">
+          Trânsito domina o catálogo desde 2014 (<strong>74,2%</strong>).<br/>
+          Viés amostral a favor de planetas quentes, de período curto.
+        </div>
+        </section><section class="slide" data-name="decisao">
+        <h2>Decisão metodológica central</h2>
+        <div class="big-callout">
+          <strong>pl_rade</strong> fica <u>fora</u> das features.
+        </div>
+        <ul>
+          <li>O raio <strong>define</strong> o rótulo (regra por faixas)</li>
+          <li>Incluir como feature seria pedir ao modelo que advinhe o próprio rótulo</li>
+          <li>Preço: perder sinal direto. Ganho: resultado honesto.</li>
+          <li>Circularidade residual via <code>density_proxy</code> / <code>radius_ratio</code> documentada como limitação</li>
+        </ul>
+        </section><section class="slide" data-name="modelagem">
+        <h2>Modelagem · três níveis de comparação</h2>
+        <table>
+          <tr><th>Modelo</th><th>Por quê</th></tr>
+          <tr><td>Dummy (most_frequent)</td><td>Prova que o modelo aprendeu</td></tr>
+          <tr><td>Logistic Regression</td><td>Mede se a não linearidade compensa</td></tr>
+          <tr><td><strong>Random Forest</strong> (400 árvores, balanced)</td><td>Modelo principal</td></tr>
+        </table>
+        <ul>
+          <li>Split 80/20 estratificado · StratifiedKFold(5) · <code>random_state=42</code></li>
+          <li>Imputação (mediana) + <code>StandardScaler</code> <em>dentro</em> do pipeline</li>
+          <li><code>class_weight="balanced"</code> em LogReg e RF</li>
+        </ul>
+        </section><section class="slide" data-name="resultado">
+        <h2>Resultado</h2>
+        <table class="metrics">
+          <tr><th>Modelo</th><th>Bal acc</th><th>F1 macro</th></tr>
+          <tr><td>Dummy</td><td>0,200</td><td>0,101</td></tr>
+          <tr><td>LogReg</td><td>0,673</td><td>0,590</td></tr>
+          <tr class="hi"><td><strong>Random Forest</strong></td><td><strong>0,958</strong></td><td><strong>0,964</strong></td></tr>
+        </table>
+        <div class="deltas">
+          <span>RF vs Dummy: <strong>+75,8 pp</strong> → aprendeu</span>
+          <span>RF vs LogReg: <strong>+28,5 pp</strong> → não linearidade compensa</span>
+        </div>
+        </section><section class="slide" data-name="confusao">
+        <h2>Matriz de confusão</h2>
+        <img src="figures/04_confusion_matrix.png" class="hero" />
+        <div class="caption">
+          Erro residual concentrado na fronteira <strong>Super Terra ↔ Mini Netuno</strong>.<br/>
+          Consistente com EDA e com a literatura (transição 2-4 R⊕).
+        </div>
+        </section><section class="slide" data-name="importance">
+        <h2>Importância de atributos</h2>
+        <img src="figures/05_feature_importance.png" class="hero" />
+        <div class="caption">
+          Massa, insolação e densidade proxy carregam o sinal morfológico.
+        </div>
+        </section><section class="slide" data-name="limitacoes">
+        <h2>Limitações honestas</h2>
+        <ol>
+          <li><strong>Circularidade residual:</strong> <code>density_proxy</code> e <code>radius_ratio</code> ainda usam raio</li>
+          <li><strong>Viés amostral:</strong> 74% trânsito → planetas quentes, período curto</li>
+          <li><strong>Classe minoritária:</strong> Netuniano (4,9%) com métricas menos estáveis</li>
+          <li><strong>Regra de rotulação:</strong> fronteiras discretas; literatura recente propõe probabilísticas</li>
+        </ol>
+        <div class="caption">Tudo documentado no <code>reports/model_card.md</code>.</div>
+        </section><section class="slide" data-name="dashboard">
+        <h2>Dashboard Streamlit</h2>
+        <ul>
+          <li><strong>Panorama</strong> — contagens, distribuição por classe, por método</li>
+          <li><strong>Exploração</strong> — 3 gráficos Plotly interativos com filtros</li>
+          <li><strong>Classificador</strong> — presets Kepler-22 b / TRAPPIST-1 e / 51 Peg b + manual</li>
+          <li><strong>Sobre o modelo</strong> — métricas, matriz, importância, limitações</li>
+        </ul>
+        <div class="big-callout">
+          Limiar de confiança sugerido: <strong>0,60</strong><br/>
+          Abaixo disso → mostrar top-2 classes, não forçar uma só.
+        </div>
+        </section><section class="slide" data-name="futuro">
+        <h2>Trabalho futuro e aprendizado</h2>
+        <ul>
+          <li>Substituir <code>density_proxy</code> por densidade inferida só de massa e insolação</li>
+          <li>Validar em amostra de velocidade radial pura (fora do viés de trânsito)</li>
+          <li>Análise SHAP integrada à dashboard</li>
+        </ul>
+        <div class="big-callout" style="margin-top: .6em;">
+          CRISP-DM não é burocracia. A decisão de tirar o raio<br/>
+          das features só foi possível porque a etapa 2 veio antes da modelagem.
+        </div>
+        </section><section class="slide" data-name="obrigado">
+        <div class="cover" style="text-align: center;">
+          <h1 style="font-size: 72px;">Obrigado</h1>
+          <div class="subtitle">github.com/lucastimmprocopio/exoplanet-classifier</div>
+          <div style="margin-top: 2em; font-size: 22px; color: #555;">Perguntas?</div>
+        </div>
+        </section></body></html>
