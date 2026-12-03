@@ -8,6 +8,7 @@ __pycache__/
 # Dados e modelos (não versionar binários pesados)
 data/raw/
 data/processed/
+# Parquet enxuto do dashboard é versionado (app/data/dashboard.parquet)
 models/*.joblib
 models/*.pkl
 !models/rf_model.joblib

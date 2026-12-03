@@ -9,18 +9,48 @@ from __future__ import annotations
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from exoplanet.features import FEATURE_COLS, add_engineered
-from exoplanet.io import load_raw
-from exoplanet.labels import CLASSES, add_label
+CLASSES = ["Terrestre", "Super Terra", "Mini Netuno", "Netuniano", "Gigante Gasoso"]
+
+FEATURE_COLS = [
+    "pl_bmasse",
+    "pl_orbper",
+    "pl_orbsmax",
+    "pl_eqt",
+    "pl_insol",
+    "st_teff",
+    "st_rad",
+    "st_mass",
+    "density_proxy",
+    "log_period",
+    "log_insol",
+    "radius_ratio",
+    "in_habitable_zone",
+]
+
+
+def add_engineered(df: pd.DataFrame) -> pd.DataFrame:
+    """Mantém paridade com src/exoplanet/features.py::add_engineered."""
+    out = df.copy()
+    out["density_proxy"] = out["pl_bmasse"] / (out["pl_rade"] ** 3)
+    out["log_period"] = np.log10(out["pl_orbper"].where(out["pl_orbper"] > 0))
+    out["log_insol"] = np.log10(out["pl_insol"].where(out["pl_insol"] > 0))
+    out["radius_ratio"] = out["pl_rade"] / out["st_rad"]
+    out["in_habitable_zone"] = (
+        (out["pl_insol"] >= 0.35) & (out["pl_insol"] <= 1.75)
+    ).astype(int)
+    return out
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = PROJECT_ROOT / "models" / "rf_model.joblib"
 METRICS_PATH = PROJECT_ROOT / "reports" / "metrics_table.csv"
 FIG_DIR = PROJECT_ROOT / "reports" / "figures"
+DATASET_PATH = Path(__file__).resolve().parent / "data" / "dashboard.parquet"
 
 CLASS_PALETTE = {
     "Terrestre": "#2E7D32",
@@ -39,9 +69,7 @@ st.set_page_config(
 
 @st.cache_data(show_spinner=False)
 def load_dataset() -> pd.DataFrame:
-    df = add_label(load_raw())
-    df = df.dropna(subset=["pl_rade"]).copy()
-    return add_engineered(df)
+    return pd.read_parquet(DATASET_PATH)
 
 
 @st.cache_resource(show_spinner=False)
