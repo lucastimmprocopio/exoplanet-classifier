@@ -1,22 +1,15 @@
-<!doctype html>
-<html lang="pt-br"><head>
-<meta charset="utf-8">
-<title>Relatório Final - Exoplanetas</title>
-<style>
+<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>Relatório</title><style>
 @page { size: A4; margin: 20mm; }
-body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; max-width: 780px; margin: 2em auto; padding: 0 1em; color: #222; }
+body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; line-height: 1.5; max-width: 780px; margin: 2em auto; padding: 0 1em; color: #222; }
 h1 { border-bottom: 2px solid #1565C0; padding-bottom: .3em; }
 h2 { color: #1565C0; margin-top: 1.5em; }
-h3 { color: #333; }
 table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: .95em; }
 th, td { border: 1px solid #ccc; padding: .4em .6em; text-align: left; }
 th { background: #f0f4f8; }
 img { max-width: 100%; height: auto; margin: .5em 0; }
 code { background: #f4f4f4; padding: 0 .3em; border-radius: 3px; font-size: .9em; }
-li { margin-left: 1em; }
 hr { border: none; border-top: 1px solid #ddd; margin: 1.5em 0; }
-</style></head><body>
-<h1>Classificação Morfológica de Exoplanetas com Machine Learning</h1>
+</style></head><body><h1>Classificação Morfológica de Exoplanetas com Machine Learning</h1>
 <p>
 <strong>Projeto N3 — Ciência de Dados (ESOFT, turma 6NB)</strong><br/>
 Data de entrega: 01/12/2026<br/>
@@ -121,7 +114,7 @@ Os atributos engineered (<code>density_proxy</code>, <code>radius_ratio</code>) 
 <li>**Viés amostral.** 74% do catálogo vem do método de trânsito, que privilegia planetas grandes, quentes e de período curto. O modelo generaliza bem **dentro** desse viés.</li>
 <li>**Classe Netuniano (4,9%).** Base pequena, intervalo estreito; métricas da classe são as menos estáveis.</li>
 <h2>7. Dashboard e Implantação</h2>
-<li>Dashboard Streamlit prevista em `app/streamlit_app.py` (Fase 5 do roadmap, não bloqueante para a entrega acadêmica). URL: **em deploy**.</li>
+<li>Dashboard Streamlit em `app/streamlit_app.py` (Fase 5 do roadmap). URL pública: **https://exoplanet-classifier-zefg53rh4sy2vfhhxex9fe.streamlit.app/**</li>
 <li>**Limiar de confiança** sugerido: 0,60 em `predict_proba` para marcar predição como &quot;alta confiança&quot;; abaixo disso, exibir top-2 classes com probabilidades.</li>
 <h2>8. Conclusão</h2>
 <p>
@@ -132,5 +125,4 @@ A classificação morfológica de exoplanetas a partir de atributos físicos, or
 <strong>Grupo:</strong> [PREENCHER nomes completos]<br/>
 <strong>Professora:</strong> [PREENCHER]<br/>
 <strong>Repositório:</strong> github.com/\&lt;usuario\&gt;/exoplanet-classifier<br/>
-</p>
-</body></html>
+</p></body></html>

@@ -16,7 +16,7 @@ Gerado em 02/12/2026, após execução das Fases 1–3.
 | **6.2** Random Forest — bal acc / F1 macro (teste) | **0,958 / 0,964** |
 | **6.3** RF − Dummy (bal acc) | **+75,8 pp** |
 | **6.3** RF − LogReg (bal acc) | **+28,5 pp** |
-| **7** URL da dashboard | **em deploy** |
+| **7** URL da dashboard | **https://exoplanet-classifier-zefg53rh4sy2vfhhxex9fe.streamlit.app/** |
 | **7** limiar de confiança escolhido | **0,60 em `predict_proba`** |
 
 ## Figuras já geradas (todas em `reports/figures/`)

@@ -123,7 +123,7 @@ Os atributos engineered (`density_proxy`, `radius_ratio`) e físicos (`pl_bmasse
 
 ## 7. Dashboard e Implantação
 
-- Dashboard Streamlit prevista em `app/streamlit_app.py` (Fase 5 do roadmap, não bloqueante para a entrega acadêmica). URL: **em deploy**.
+- Dashboard Streamlit em `app/streamlit_app.py` (Fase 5 do roadmap). URL pública: **https://exoplanet-classifier-zefg53rh4sy2vfhhxex9fe.streamlit.app/**
 - **Limiar de confiança** sugerido: 0,60 em `predict_proba` para marcar predição como "alta confiança"; abaixo disso, exibir top-2 classes com probabilidades.
 
 ## 8. Conclusão

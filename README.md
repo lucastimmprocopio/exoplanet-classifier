@@ -26,7 +26,9 @@ Classificação morfológica de exoplanetas (Terrestre, Super Terra, Mini Netuno
 
 ## Dashboard
 
-Em deploy no Streamlit Community Cloud. Rodar localmente:
+**Dashboard pública:** https://exoplanet-classifier-zefg53rh4sy2vfhhxex9fe.streamlit.app/
+
+Rodar localmente:
 
 ```bash
 uv run streamlit run app/streamlit_app.py
